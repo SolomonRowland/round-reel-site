@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round Reel: your golf round, with a broadcast scoreboard</title>
+<meta name="description" content="Round Reel films your golf round, keeps the score as you play, and builds one finished video with a broadcast scoreboard on it.">
+<meta property="og:title" content="Round Reel">
+<meta property="og:description" content="Film your round, keep score, and get one finished video with a broadcast scoreboard.">
+<meta property="og:image" content="img/f-recap.jpg">
+<meta name="theme-color" content="#0C1713">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a broadcast. A dark "on air" hero with the finished video frame, then a light page whose
+   three steps are laid out as a scorecard, the same card the app puts on screen after every hole. */
+:root{
+  --paper:#FFFFFF; --soft:#F3F6F2; --ink:#13231C; --muted:#56635B; --line:#DFE4DC;
+  --pine:#17694A; --deep:#0E3B2E; --night:#0C1713; --flag:#FDC82F; --onflag:#10201A; --onnight:#F2F5F1; --dimnight:#A9B8AF;
+  --display:'Barlow Condensed','Arial Narrow',Impact,sans-serif; --body:'Barlow','Helvetica Neue',Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --paper:#0F1A16; --soft:#15231E; --ink:#F2F5F1; --muted:#A9B8AF; --line:#263830; --pine:#4CC38F; --deep:#0A2A20; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --paper:#0F1A16; --soft:#15231E; --ink:#F2F5F1; --muted:#A9B8AF; --line:#263830; --pine:#4CC38F; --deep:#0A2A20; color-scheme:dark; }
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1;margin:0;text-wrap:balance;letter-spacing:.005em}
+h2{font-size:clamp(38px,5.4vw,64px);text-transform:uppercase}
+p{margin:0}
+.lede{font-size:20px;color:var(--muted);max-width:60ch}
+.eyebrow{font:600 15px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--pine)}
+:focus-visible{outline:3px solid var(--flag);outline-offset:3px;border-radius:6px}
+
+/* the wordmark, as it is in the app */
+.mark{font:700 30px/1 var(--display);letter-spacing:.02em;text-decoration:none;display:inline-flex;align-items:center;gap:6px;color:#fff}
+.mark b{background:var(--flag);color:#046040;padding:3px 7px 2px;border-radius:3px;font-weight:700}
+
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 20px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:17px 26px 16px;border-radius:10px;border:2px solid transparent;transition:transform .12s,background-color .12s}
+.btn svg{width:20px;height:20px;fill:currentColor;flex:none}
+.btn.gold{background:var(--flag);color:var(--onflag)}
+.btn.gold:hover{background:#FFD658;transform:translateY(-1px)}
+.btn.line{border-color:rgba(255,255,255,.45);color:#fff}
+.btn.line:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+
+/* ---------- on air ---------- */
+.air{background:var(--night);color:var(--onnight);position:relative;overflow:hidden}
+.air::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 520px at 78% 30%,rgba(23,105,74,.55),transparent 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 96px);pointer-events:none}
+.air > *{position:relative}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
+.nav nav{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.nav nav a{font:600 17px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--dimnight)}
+.nav nav a:hover{color:#fff}
+.nav nav a.get{color:var(--onflag);background:var(--flag);padding:10px 14px 9px;border-radius:8px}
+.hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:48px;align-items:center;padding-top:44px;padding-bottom:84px}
+.hero h1{font-size:clamp(56px,9.2vw,128px);font-weight:800;text-transform:uppercase;line-height:.88;letter-spacing:-.005em}
+.hero h1 em{font-style:normal;color:var(--flag)}
+.hero .lede{color:var(--dimnight);margin-top:22px}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.fine{font-size:15px;color:var(--dimnight);margin-top:16px}
+.live{display:inline-flex;align-items:center;gap:9px;font:600 15px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--dimnight);margin-bottom:20px}
+.live i{width:9px;height:9px;border-radius:50%;background:#E5483F;box-shadow:0 0 0 0 rgba(229,72,63,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{to{box-shadow:0 0 0 10px rgba(229,72,63,0)}}
+.stage{position:relative;min-width:0}
+.frame{border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1);transform:rotate(-1.4deg)}
+.phone{position:absolute;right:-8px;bottom:-46px;width:27%;min-width:104px;aspect-ratio:9/15;object-fit:cover;object-position:top;border-radius:22px;overflow:hidden;border:5px solid #0a0f0d;box-shadow:0 24px 50px rgba(0,0,0,.6);transform:rotate(4deg);background:#0a0f0d}
+
+/* ---------- the three steps, as a scorecard ---------- */
+section{padding:92px 0}
+.card{margin-top:44px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.card .head{display:flex;align-items:stretch;background:var(--night);color:#fff;font:700 22px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.card .head span{padding:15px 20px 14px}
+.card .head .flagchip{background:var(--flag);color:var(--onflag)}
+.card .head .right{margin-left:auto;color:var(--dimnight);font-weight:600;font-size:17px;align-self:center}
+.holes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.hole{padding:26px 24px 30px;border-left:1px solid var(--line);display:grid;gap:12px;align-content:start}
+.hole:first-child{border-left:0}
+.hole .no{font:600 15px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}
+.hole .no b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--pine);color:var(--pine);font-size:20px;letter-spacing:0}
+.hole h3{font-size:34px;text-transform:uppercase}
+.hole p{color:var(--muted);font-size:17px}
+
+/* ---------- the tour ---------- */
+.tour{background:var(--soft)}
+.tourgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:44px;align-items:center}
+.tour .lede{margin-top:16px}
+.screen{border-radius:14px;overflow:hidden;background:#000;box-shadow:0 22px 50px rgba(12,23,19,.28);border:1px solid var(--line)}
+.screen video{width:100%;aspect-ratio:16/9;background:#000}
+.chapters{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px}
+.chapters li{display:flex;gap:12px;align-items:center;font-size:17px}
+.chapters .dot{width:9px;height:9px;border-radius:50%;background:var(--flag);flex:none}
+
+/* ---------- what you get ---------- */
+.shots{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 24px 26px;margin:40px -24px 0;scrollbar-width:thin}
+.shot{flex:none;width:min(264px,70vw);scroll-snap-align:center;display:grid;gap:14px;margin:0}
+.shot img{border-radius:22px;border:5px solid var(--night);background:var(--night)}
+.shot figcaption b{display:block;font:700 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.shot figcaption span{color:var(--muted);font-size:16px}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:40px}
+.frames figure{margin:0;display:grid;gap:10px}
+.frames img{border-radius:12px;border:1px solid var(--line)}
+.frames figcaption{font-size:16px;color:var(--muted)}
+.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:54px;border-top:1px solid var(--line)}
+.list div{padding:22px 22px 22px 0;border-bottom:1px solid var(--line)}
+.list b{display:block;font:700 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
+.list span{color:var(--muted);font-size:16px}
+
+/* ---------- download ---------- */
+.get{background:var(--pine);color:#fff}
+:root[data-theme="dark"] .get{background:var(--deep)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .get{background:var(--deep)}}
+.getgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:center}
+.get h2{font-size:clamp(44px,7vw,92px);line-height:.9}
+.get .lede{color:rgba(255,255,255,.82);margin-top:18px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.22)}
+.steps li{display:flex;gap:16px;align-items:center;padding:17px 20px;border-top:1px solid rgba(255,255,255,.14);font-size:17px}
+.steps li:first-child{border-top:0}
+.steps li b{font:700 22px/1 var(--display);color:var(--flag);min-width:22px}
+footer{background:var(--night);color:var(--dimnight);padding:34px 0;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--dimnight)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding-bottom:110px}
+  .tourgrid,.getgrid{grid-template-columns:1fr}
+  .holes{grid-template-columns:1fr}
+  .hole{border-left:0;border-top:1px solid var(--line)} .hole:first-child{border-top:0}
+  .frames{grid-template-columns:1fr}
+  .list{grid-template-columns:1fr}
+  section{padding:68px 0}
+  .nav nav a:not(.get){display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.live i{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="air">
+  <div class="wrap nav">
+    <a class="mark" href="#top" aria-label="Round Reel">ROUND<b>REEL</b></a>
+    <nav aria-label="Sections">
+      <a href="#how">How It Works</a>
+      <a href="#tour">Tour</a>
+      <a href="#inside">Inside the App</a>
+      <a class="get" href="https://round-reel.roveloper.com/">Download</a>
+    </nav>
+  </div>
+  <div class="wrap hero" id="top">
+    <div>
+      <p class="live"><i></i>Golf video, made on your phone</p>
+      <h1>Your round.<br>On the <em>big</em> screen.</h1>
+      <p class="lede">Round Reel films your golf round, keeps the score as you play, and builds one finished video with a broadcast scoreboard on it. No editing software. No laptop.</p>
+      <div class="cta">
+        <a class="btn gold" href="https://round-reel.roveloper.com/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4 3.6 3.6zM5 19h14v2H5z"/></svg>Download the App</a>
+        <a class="btn line" href="#tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch the Tour</a>
+      </div>
+      <p class="fine">Free while Round Reel is in testing. It runs from your phone's home screen.</p>
+    </div>
+    <div class="stage">
+      <img class="frame" src="img/f-recap.jpg" width="1197" height="672" alt="A frame from a finished Round Reel video: a scorecard over a golf hole reading Solomon wins the hole, 2 up">
+      <img class="phone" src="img/film.jpg" width="585" height="1266" alt="The Round Reel filming page on a phone, with the camera picture, who is hitting and the record button">
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="how">
+  <div class="wrap">
+    <p class="eyebrow">Who we are</p>
+    <h2 style="margin-top:14px">The golf video you always meant to make</h2>
+    <p class="lede" style="margin-top:20px">Everybody films a few swings and never does anything with them. Round Reel was built by golfers who wanted the whole round, with the score on screen, ready to post the same night. You play three holes of work and the app does the rest.</p>
+
+    <div class="card" role="group" aria-label="How Round Reel works, in three steps">
+      <div class="head"><span class="flagchip">How It Works</span><span>Three steps</span><span class="right">Par for the course</span></div>
+      <div class="holes">
+        <div class="hole"><p class="no"><b>1</b>Film</p><h3>Tap record on every shot</h3><p>Pick who is hitting and press the big yellow button. Each clip is saved to the hole it was filmed on, so nothing needs sorting later.</p></div>
+        <div class="hole"><p class="no"><b>2</b>Score</p><h3>Enter the hole and move on</h3><p>Plus and minus for each player, then Finish Hole. Stroke play, match play, scrambles, skins, Stableford, or a different game on each stretch.</p></div>
+        <div class="hole"><p class="no"><b>3</b>Build</p><h3>One tap makes the video</h3><p>Round Reel puts the scoreboard on every shot, a scorecard after every hole and a winner card at the end, then saves the video to your phone.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tour" id="tour">
+  <div class="wrap tourgrid">
+    <div>
+      <p class="eyebrow">The tour</p>
+      <h2 style="margin-top:14px">See it in under three minutes</h2>
+      <p class="lede">From the first tee to the finished file, then a round filmed with a crew.</p>
+      <ul class="chapters">
+        <li><span class="dot"></span>Filming and scoring a hole</li>
+        <li><span class="dot"></span>Building and saving the video</li>
+        <li><span class="dot"></span>A round filmed with a crew</li>
+      </ul>
+    </div>
+    <div class="screen">
+      <video id="tourv" controls playsinline preload="metadata" poster="tour.jpg">
+        <source src="tour.mp4" type="video/mp4">
+        Your browser cannot play this video.
+      </video>
+    </div>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <p class="eyebrow">Inside the app</p>
+    <h2 style="margin-top:14px">Built for one hand and a club in the other</h2>
+    <p class="lede" style="margin-top:20px">Every screen is laid out in the order you need it on the course.</p>
+
+    <div class="shots" tabindex="0" aria-label="Screenshots of the app. Scroll sideways for more.">
+      <figure class="shot"><img src="img/players.jpg" width="585" height="1266" alt="Format and Players screen"><figcaption><b>Set Up in a Minute</b><span>Pick the game, the holes, the course and who is playing.</span></figcaption></figure>
+      <figure class="shot"><img src="img/look.jpg" width="585" height="1266" alt="Video Layout screen with a scoreboard preview and switches"><figcaption><b>Choose Your Look</b><span>Scoreboard colors, lettering, intro cards, tracer and music.</span></figcaption></figure>
+      <figure class="shot"><img src="img/film.jpg" width="585" height="1266" alt="Filming screen"><figcaption><b>Film and Score</b><span>Who is hitting, one record button, and the scores under it.</span></figcaption></figure>
+      <figure class="shot"><img src="img/studio.jpg" width="585" height="1266" alt="Studio screen with the video timeline"><figcaption><b>The Studio</b><span>Your whole video on one strip. Trim, add a tracer, then build.</span></figcaption></figure>
+      <figure class="shot"><img src="img/home.jpg" width="585" height="1266" alt="Home screen with a round ready to build"><figcaption><b>Every Round, Saved</b><span>Pick up where you left off, or start the next one.</span></figcaption></figure>
+    </div>
+
+    <h2 style="margin-top:64px;font-size:clamp(30px,4vw,46px)">What lands in your camera roll</h2>
+    <div class="frames">
+      <figure><img src="img/f-intro.jpg" width="1197" height="672" alt="Opening card of a video: Solomon versus Nathaniel, match play"><figcaption>An opening card that sets up the match.</figcaption></figure>
+      <figure><img src="img/f-recap.jpg" width="1197" height="672" alt="Scorecard shown after a hole"><figcaption>A scorecard after every hole, with who is up.</figcaption></figure>
+      <figure><img src="img/f-final.jpg" width="1197" height="672" alt="Final scorecard: Solomon wins 2 and 1"><figcaption>The final card, with the result written the way golf writes it.</figcaption></figure>
+      <figure><img src="img/f-winner.jpg" width="1197" height="672" alt="Winner card that ends the video"><figcaption>A winner card to close the video.</figcaption></figure>
+    </div>
+
+    <div class="list">
+      <div><b>Shot Tracer</b><span>Draw the ball's flight on any shot, the way the broadcasts do.</span></div>
+      <div><b>Film With Friends</b><span>A second phone joins your round as a camera and sends its clips to you.</span></div>
+      <div><b>Reels</b><span>One shot, upright, with a small label. Filmed and saved in a minute.</span></div>
+      <div><b>Works With No Signal</b><span>Everything is saved on the phone, so the back nine in the trees is fine.</span></div>
+      <div><b>Highlights and Shorts</b><span>A best shots cut and an upright short, built from the same round.</span></div>
+      <div><b>Crew Mode</b><span>Plan a shoot with several cameras and log every shot on one timeline.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="get" id="download">
+  <div class="wrap getgrid">
+    <div>
+      <h2>Tee it up.</h2>
+      <p class="lede">Round Reel installs straight from the web, so there is no store to wait on. It is free while we are testing.</p>
+      <div class="cta">
+        <a class="btn gold" href="https://round-reel.roveloper.com/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4 3.6 3.6zM5 19h14v2H5z"/></svg>Download the App</a>
+      </div>
+      <p class="fine" style="color:rgba(255,255,255,.75)">round-reel.roveloper.com</p>
+    </div>
+    <ol class="steps" aria-label="How to install on a phone">
+      <li><b>1</b><span>Open the link on your phone.</span></li>
+      <li><b>2</b><span>Tap Share, then Add to Home Screen.</span></li>
+      <li><b>3</b><span>Open Round Reel from your home screen and create your account.</span></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Round Reel, back to the top" style="font-size:22px">ROUND<b>REEL</b></a>
+    <span>&copy; 2026 Round Reel</span>
+  </div>
+</footer>
+
+</body>
+</html>
